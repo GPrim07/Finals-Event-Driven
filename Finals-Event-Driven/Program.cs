@@ -16,7 +16,7 @@ namespace Finals_Event_Driven
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Registration());
+            Application.Run(new Registration()); 
         }
     }
 }

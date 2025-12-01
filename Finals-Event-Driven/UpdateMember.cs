@@ -17,58 +17,70 @@ namespace Finals_Event_Driven
         {
             InitializeComponent();
         }
+         private int id;
+
+        public void SetData(int id, int studentId, string lastName, string firstName, string middleName, int age, string gender, string program)
+        {
+            this.id = id;
+            cbStudentID.Items.Add(studentId);
+            cbGender.Items.Add(gender);
+            cbProg.Items.Add(program);
+
+
+            txtLastName.Text = lastName;
+            txtFirstName.Text = firstName;
+            txtMiddleName.Text = middleName;
+            txtAge.Text = age.ToString();
+
+            cbStudentID.SelectedItem = studentId;
+            cbGender.SelectedItem = gender;
+            cbProg.SelectedItem = program;
+        }
+
+
 
         private void btnConfirm_Click(object sender, EventArgs e)
         {
-             if (cbStudentID.SelectedItem ==  null || string.IsNullOrWhiteSpace(txtLastName))
+            using (var connection = new SqlConnection (@"Server=(LocalDB)\MSSQLLocalDB;Integrated Security=True;AttachDbFilename=C:\Users\Kobe\source\repos\Finals-Event-Driven\Finals-Event-Driven\Database1.mdf;"))
             {
-                MessageBox.Show("Please select a student and fill out  all fields.", "Input Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
+                connection.Open();
 
-            }
-             
-             int studentID = Convert.ToInt32(cbStudentID.SelectedItem);
-            if (!int.TryParse(txtAge.Text, out int age))
-            {
-                MessageBox.Show("Age must be a valid number.", "Input Error");
-                return;
+                var sqlCommand = new SqlCommand("UPDATE dbo.ClubMembers SET StudentID = @StudentID, FirstName = @FirstName, MiddleName = @MiddleName, LastName = @LastName, Age = @Age, Gender = @Gender, Program = @Program WHERE Id = @Id", connection);
+                sqlCommand.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                sqlCommand.Parameters.Add("@StudentID", SqlDbType.BigInt).Value = Convert.ToInt32(cbStudentID.SelectedItem.ToString());
+                sqlCommand.Parameters.Add("@FirstName", SqlDbType.VarChar).Value = txtFirstName.Text;
+                sqlCommand.Parameters.Add("@MiddleName", SqlDbType.VarChar).Value = txtMiddleName.Text;
+                sqlCommand.Parameters.Add("@LastName", SqlDbType.VarChar).Value = txtLastName.Text;
+                sqlCommand.Parameters.Add("@Age", SqlDbType.Int).Value = txtAge.Text.ToString();
+                sqlCommand.Parameters.Add("@Gender", SqlDbType.VarChar).Value = cbGender.SelectedItem.ToString();
+                sqlCommand.Parameters.Add("@Program", SqlDbType.VarChar).Value = cbProg.SelectedItem.ToString();
+
+                sqlCommand.ExecuteNonQuery();
+                connection.Close();
             }
 
-            bool success = ClubQuery.UpdateStudent(
-                studentID,
-                txtLastName.Text,
-                txtFirstName.Text,
-                txtMiddleName.Text,
-                age,
-                cbGender.Text,
-                cbProg.Text,
-                );
 
-            if (success)
-            {
-                MessageBox.Show($"Member {studentID} successfully updated!", "Sucess", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.Close();
-            }
+            this.Close();
         }
 
         private void cbStudentID_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cbStudentID.SelectedItem == null ) 
-                return;
-            int selectedID = Convert.ToInt32(cbStudentID.SelectedItem);
-            SqlDataReader reader = clubQuery.GetStudentDetails(selectedID);
             
-            if (reader != null && reader.Read())
-            {
-               txtLastName.Text = reader["LastName"].ToString();
-               txtFirstName.Text = reader["FirstName"].ToString();
-               txtMiddleName.Text = reader["MiddleName"].ToString();
-               txtAge.Text = reader["Age"].ToString();
-               cbProg.Se
+        }
 
+        private void UpdateMember_Load(object sender, EventArgs e)
+        {
 
+            cbStudentID.Items.Add(123);
+            cbStudentID.Items.Add(456);
+            cbGender.Items.Add("Male");
+            cbGender.Items.Add("Female");
 
-            }
+            cbProg.Items.Add("BSIT");
+            cbProg.Items.Add("BSCPE");
+            cbProg.Items.Add("BSHM");
+            cbProg.Items.Add("BSTM");
+            cbProg.Items.Add("BSBA");
         }
     }
 }
